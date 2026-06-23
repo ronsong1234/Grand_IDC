@@ -1,0 +1,15 @@
+{
+  "run_started_utc": "2026-06-23T05:48:38.597454+00:00",
+  "source": "notebook_export",
+  "run_mode": "cohort_local",
+  "collections": [
+    "tcga_kirc",
+    "tcga_luad",
+    "tcga_prad"
+  ],
+  "slides_per_collection": 3,
+  "artifact_mpp": 1.5,
+  "n_total": 9,
+  "n_failed": 0,
+  "raw_dicom_inputs_kept": false
+}
