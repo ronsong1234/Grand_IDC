@@ -94,7 +94,7 @@ def load_data(cohort_dir: Path) -> tuple[pd.DataFrame | None, pd.DataFrame | Non
 
 def normalize_summary(summary: pd.DataFrame) -> pd.DataFrame:
     out = summary.copy()
-    for col in ["collection_id", "license_short_name", "PatientID", "slide_id"]:
+    for col in ["collection_id", "license_short_name", "PatientID", "slide_id", "qc_flag_reason"]:
         if col in out.columns:
             out[col] = out[col].fillna("").astype(str)
     for col in ["tissue_percentage", "artifact_percentage_of_tissue", *ARTIFACT_COLUMNS]:
@@ -102,6 +102,11 @@ def normalize_summary(summary: pd.DataFrame) -> pd.DataFrame:
             out[col] = pd.to_numeric(out[col], errors="coerce").fillna(0.0)
     if "usable" in out.columns:
         out["usable"] = out["usable"].astype(bool)
+    if "qc_flag_review" in out.columns:
+        out["qc_flag_review"] = out["qc_flag_review"].astype(bool)
+    else:
+        out["qc_flag_review"] = False
+        out["qc_flag_reason"] = ""
     return out
 
 
@@ -126,6 +131,12 @@ def apply_sidebar_filters(summary: pd.DataFrame) -> pd.DataFrame:
         mask &= summary["usable"]
     elif outcome == "Not usable":
         mask &= ~summary["usable"]
+
+    review_filter = st.sidebar.radio("Manual review flag", ["All", "Flagged", "Not flagged"], horizontal=True)
+    if review_filter == "Flagged":
+        mask &= summary["qc_flag_review"]
+    elif review_filter == "Not flagged":
+        mask &= ~summary["qc_flag_review"]
 
     artifact_range = percent_range_slider(summary, "artifact_percentage_of_tissue", "Total artifact %")
     tissue_range = percent_range_slider(summary, "tissue_percentage", "Tissue %")
@@ -157,7 +168,7 @@ def between_percent(values: pd.Series, selected: tuple[float, float]) -> pd.Seri
 
 def render_summary_panel(filtered: pd.DataFrame) -> None:
     st.subheader("Current Subset")
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     count = len(filtered)
     col1.metric("Slides", f"{count:,}")
     col2.metric("Usable", f"{filtered['usable'].mean() * 100:.1f}%" if count else "n/a")
@@ -165,6 +176,7 @@ def render_summary_panel(filtered: pd.DataFrame) -> None:
         "Mean artifact burden",
         f"{filtered['artifact_percentage_of_tissue'].mean() * 100:.2f}%" if count else "n/a",
     )
+    col4.metric("Flagged", f"{int(filtered['qc_flag_review'].sum()):,}" if count else "n/a")
 
     if filtered.empty:
         st.info("No slides match the current filters.")
@@ -193,6 +205,8 @@ def render_slide_table(filtered: pd.DataFrame) -> None:
         "artifact_percentage_of_tissue",
         *ARTIFACT_COLUMNS,
         "usable",
+        "qc_flag_review",
+        "qc_flag_reason",
         "license_short_name",
         "slim_url",
     ]
@@ -201,6 +215,9 @@ def render_slide_table(filtered: pd.DataFrame) -> None:
     for col in percent_cols:
         if col in table.columns:
             table[col] = (table[col] * 100).round(3)
+    if "qc_flag_review" in table.columns:
+        table["Review"] = table["qc_flag_review"].apply(lambda value: "FLAG" if value else "")
+        table = table.drop(columns=["qc_flag_review"])
     if "slim_url" in table.columns:
         table["IDC SLIM"] = table["slim_url"].apply(lambda url: f'<a href="{url}" target="_blank">Open</a>' if url else "")
         table = table.drop(columns=["slim_url"])
@@ -222,6 +239,9 @@ def render_drilldown(filtered: pd.DataFrame, tiles: pd.DataFrame, cohort_dir: Pa
         return
     slide_id = st.selectbox("Slide", filtered["slide_id"].tolist())
     row = filtered[filtered["slide_id"] == slide_id].iloc[0]
+
+    if bool(row.get("qc_flag_review", False)):
+        st.warning(f"Manual review flag: {row.get('qc_flag_reason', '')}")
 
     left, right = st.columns([1, 1])
     with left:
@@ -268,6 +288,8 @@ def resolve_mask_path(row: pd.Series, cohort_dir: Path) -> Path | None:
     value = row.get("mask_path")
     if isinstance(value, str) and value:
         path = Path(value)
+        if not path.is_absolute():
+            path = cohort_dir / path
         if path.exists():
             return path
     fallback = cohort_dir / "mask_qc" / f"{row['slide_id']}_mask.png"

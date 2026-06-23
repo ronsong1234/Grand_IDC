@@ -1,15 +1,94 @@
 {
-  "run_started_utc": "2026-06-23T05:48:38.597454+00:00",
-  "source": "notebook_export",
-  "run_mode": "cohort_local",
+  "run_id": "20260623T064802Z",
+  "run_started_utc": "2026-06-23T06:48:02.992232+00:00",
+  "run_finished_utc": "2026-06-23T06:56:37.801564+00:00",
+  "requested_collections": [
+    "tcga_kirc",
+    "tcga_luad",
+    "tcga_prad"
+  ],
   "collections": [
     "tcga_kirc",
     "tcga_luad",
     "tcga_prad"
   ],
-  "slides_per_collection": 3,
+  "manifest_collections": [
+    "tcga_kirc",
+    "tcga_luad",
+    "tcga_prad"
+  ],
+  "collections_with_no_slides": [],
+  "selection_counts": [
+    {
+      "collection_id": "tcga_kirc",
+      "candidate_count": 2173,
+      "after_stain_filter_count": 2173,
+      "after_diagnostic_filter_count": 519,
+      "selected_count": 3
+    },
+    {
+      "collection_id": "tcga_luad",
+      "candidate_count": 1608,
+      "after_stain_filter_count": 1608,
+      "after_diagnostic_filter_count": 541,
+      "selected_count": 3
+    },
+    {
+      "collection_id": "tcga_prad",
+      "candidate_count": 1172,
+      "after_stain_filter_count": 1172,
+      "after_diagnostic_filter_count": 449,
+      "selected_count": 3
+    }
+  ],
+  "modality": "SM",
+  "stain": "hematoxylin",
+  "require_hematoxylin": true,
+  "diagnostic_only": true,
+  "max_slides_per_collection": 3,
   "artifact_mpp": 1.5,
+  "usability_threshold": 0.2,
+  "single_class_flag_threshold": 0.6,
+  "overall_artifact_flag_threshold": 0.9,
+  "idc_version": "v24",
+  "idc_index_version": "0.12.3",
+  "grandqc_artifact_weights_record_id": "14041538",
+  "grandqc_tissue_weights_record_id": "14507273",
   "n_total": 9,
+  "n_processed": 9,
+  "n_processed_this_run": 9,
   "n_failed": 0,
-  "raw_dicom_inputs_kept": false
+  "n_skipped": 0,
+  "n_tiff_fallback": 0,
+  "n_flagged_for_review": 3,
+  "manifest_slide_ids": [
+    "TCGA-05-4425-01Z-00-DX1",
+    "TCGA-05-5429-01Z-00-DX1",
+    "TCGA-05-5715-01Z-00-DX1",
+    "TCGA-A3-3365-01Z-00-DX1",
+    "TCGA-A3-3385-01Z-00-DX1",
+    "TCGA-B8-4143-01Z-00-DX1",
+    "TCGA-HC-7078-01Z-00-DX1",
+    "TCGA-HC-7080-01Z-00-DX1",
+    "TCGA-HC-8266-01Z-00-DX1"
+  ],
+  "summary_slide_ids": [
+    "TCGA-05-4425-01Z-00-DX1",
+    "TCGA-05-5429-01Z-00-DX1",
+    "TCGA-05-5715-01Z-00-DX1",
+    "TCGA-A3-3365-01Z-00-DX1",
+    "TCGA-A3-3385-01Z-00-DX1",
+    "TCGA-B8-4143-01Z-00-DX1",
+    "TCGA-HC-7078-01Z-00-DX1",
+    "TCGA-HC-7080-01Z-00-DX1",
+    "TCGA-HC-8266-01Z-00-DX1"
+  ],
+  "resume": false,
+  "tiff_fallback": false,
+  "keep_slides": false,
+  "workers": 1,
+  "total_runtime_seconds": 514.81,
+  "command_to_resume": "python scripts/run_cohort_qc.py --collection tcga_kirc tcga_luad tcga_prad --max-slides 3 --artifact-mpp 1.5 --workers 1 --out-dir notebooks/idc_grandqc_demo_data/cohort_run --require-hematoxylin --diagnostic-only",
+  "canonical_command": "python scripts/run_cohort_qc.py --collection tcga_kirc tcga_luad tcga_prad --require-hematoxylin --diagnostic-only --max-slides 3 --artifact-mpp 1.5 --workers 1 --out-dir notebooks/idc_grandqc_demo_data/cohort_run --force",
+  "command_to_reproduce": "python scripts/run_cohort_qc.py --collection tcga_kirc tcga_luad tcga_prad --max-slides 3 --artifact-mpp 1.5 --workers 1 --out-dir notebooks/idc_grandqc_demo_data/cohort_run --require-hematoxylin --diagnostic-only --force"
 }
